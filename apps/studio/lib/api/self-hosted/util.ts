@@ -24,8 +24,14 @@ export function encryptString(stringToEncrypt: string): string {
   return crypto.AES.encrypt(stringToEncrypt, ENCRYPTION_KEY).toString()
 }
 
-export function getConnectionString({ readOnly }: { readOnly: boolean }) {
+export function getConnectionString({
+  readOnly,
+  database = POSTGRES_DATABASE,
+}: {
+  readOnly: boolean
+  database?: string
+}) {
   const postgresUser = readOnly ? POSTGRES_USER_READ_ONLY : POSTGRES_USER_READ_WRITE
 
-  return `postgresql://${postgresUser}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DATABASE}`
+  return `postgresql://${postgresUser}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${encodeURIComponent(database)}`
 }

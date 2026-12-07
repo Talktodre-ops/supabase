@@ -9,6 +9,7 @@ import { ShimmeringLoader } from 'ui-patterns/ShimmeringLoader'
 import { AppLayoutDropdownTriggerButton } from './AppLayoutDropdown'
 import { sanitizeRoute } from './ProjectDropdown.utils'
 import { ProjectRowLink } from './ProjectRowLink'
+import { SelfHostedProjectDropdown } from './SelfHostedProjectDropdown'
 import { useEmbeddedCloseHandler } from './useEmbeddedCloseHandler'
 import { CommandItemLink } from '@/components/ui/CommandItemLink'
 import { OrganizationProjectSelector } from '@/components/ui/OrganizationProjectSelector'
@@ -61,10 +62,6 @@ function ProjectDropdownNewProjectActions({
       </CommandItemLink>
     </CommandGroup>
   )
-}
-
-const ProjectDropdownNonPlatformView = ({ projectName }: { projectName: string }) => {
-  return <div className="text-sm px-3 py-1">{projectName}</div>
 }
 
 interface ProjectDropdownPlatformViewProps {
@@ -185,6 +182,6 @@ export const ProjectDropdown = ({
       selectorProps={selectorProps}
     />
   ) : (
-    <ProjectDropdownNonPlatformView projectName={selectedProject?.name ?? ''} />
+    <SelfHostedProjectDropdown projectRef={ref} projectName={selectedProject?.name ?? ''} />
   )
 }

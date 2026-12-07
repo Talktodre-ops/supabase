@@ -1,14 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { createApiHandlers } from '@/lib/api/apiWrapper'
-import { DEFAULT_PROJECT, PROJECT_REST_URL } from '@/lib/constants/api'
+import {
+  findSelfHostedProject,
+  projectNotFoundResponse,
+  toPublicProject,
+} from '@/lib/api/self-hosted/projects'
+import { PROJECT_REST_URL } from '@/lib/constants/api'
 
 export const Route = createFileRoute('/api/platform/projects/$ref/')({
   server: {
     handlers: createApiHandlers({
       // Platform specific endpoint
-      GET: () =>
-        Response.json({ ...DEFAULT_PROJECT, connectionString: '', restUrl: PROJECT_REST_URL }),
+      GET: async ({ params }) => {
+        const project = await findSelfHostedProject(params.ref)
+        if (!project) return projectNotFoundResponse(params.ref)
+
+        return Response.json({
+          ...toPublicProject(project),
+          connectionString: '',
+          restUrl: PROJECT_REST_URL,
+        })
+      },
     }),
   },
 })

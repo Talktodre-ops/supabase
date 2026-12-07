@@ -10,6 +10,8 @@ export type QueryOptions = {
   parameters?: unknown[]
   readOnly?: boolean
   headers?: HeadersInit
+  /** Database to run against, already resolved from a project ref. Defaults to POSTGRES_DB. */
+  database?: string
 }
 
 /**
@@ -22,10 +24,11 @@ export async function executeQuery<T = unknown>({
   parameters,
   readOnly = false,
   headers,
+  database,
 }: QueryOptions): Promise<WrappedResult<T[]>> {
   assertSelfHosted()
 
-  const connectionString = getConnectionString({ readOnly })
+  const connectionString = getConnectionString({ readOnly, database })
   const connectionStringEncrypted = encryptString(connectionString)
 
   const requestBody: { query: string; parameters?: unknown[] } = { query }

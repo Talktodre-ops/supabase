@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { createApiHandlers } from '@/lib/api/apiWrapper'
-import { DEFAULT_PROJECT } from '@/lib/constants/api'
+import { listSelfHostedProjects, toPublicProject } from '@/lib/api/self-hosted/projects'
 
 export const Route = createFileRoute('/api/platform/profile/')({
   server: {
     handlers: createApiHandlers({
       // Platform specific endpoint
-      GET: () =>
+      GET: async () =>
         Response.json({
           id: 1,
           primary_email: 'johndoe@supabase.io',
@@ -20,7 +20,10 @@ export const Route = createFileRoute('/api/platform/profile/')({
               name: process.env.DEFAULT_ORGANIZATION_NAME || 'Default Organization',
               slug: 'default-org-slug',
               billing_email: 'billing@supabase.co',
-              projects: [{ ...DEFAULT_PROJECT, connectionString: '' }],
+              projects: (await listSelfHostedProjects()).map((project) => ({
+                ...toPublicProject(project),
+                connectionString: '',
+              })),
             },
           ],
         }),
