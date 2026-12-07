@@ -13,6 +13,13 @@ export const POSTGRES_USER_READ_WRITE = process.env.POSTGRES_USER_READ_WRITE || 
 export const POSTGRES_USER_READ_ONLY =
   process.env.POSTGRES_USER_READ_ONLY || 'supabase_read_only_user'
 
+// Where apps outside the Studio container reach Postgres, shown in connection strings. Studio
+// itself may reach it on a different host and port (POSTGRES_HOST / POSTGRES_PORT).
+export const POSTGRES_PUBLIC_HOST = process.env.POSTGRES_PUBLIC_HOST
+export const POSTGRES_PUBLIC_PORT = process.env.POSTGRES_PUBLIC_PORT
+  ? parseInt(process.env.POSTGRES_PUBLIC_PORT, 10)
+  : POSTGRES_PORT
+
 // Fallback used when AUTH_JWT_SECRET is not provided to the Studio container
 // (e.g. local dev without docker-compose). The string is the same default
 // shipped by the supabase/cli — keep them in sync.

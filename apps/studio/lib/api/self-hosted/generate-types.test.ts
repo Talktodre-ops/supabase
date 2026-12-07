@@ -12,6 +12,8 @@ vi.mock('@/lib/constants', () => ({
 
 vi.mock('./util', () => ({
   assertSelfHosted: vi.fn(),
+  encryptString: (value: string) => `encrypted(${value})`,
+  getConnectionString: ({ database = 'postgres' }: { database?: string }) => `conn/${database}`,
 }))
 
 // A distinctive, non-default value so the assertions verify the URL reflects the
@@ -99,8 +101,22 @@ describe('api/self-hosted/generate-types', () => {
       await generateTypescriptTypes({ headers: customHeaders })
 
       expect(mockFetchGet).toHaveBeenCalledWith(expect.any(String), {
-        headers: customHeaders,
+        headers: {
+          authorization: 'Bearer token',
+          'custom-header': 'value',
+          'x-connection-encrypted': 'encrypted(conn/postgres)',
+        },
       })
+    })
+
+    it('should connect pg-meta to the given database', async () => {
+      mockFetchGet.mockResolvedValue({ types: '' })
+
+      await generateTypescriptTypes({ database: 'inventory' })
+
+      expect(mockFetchGet.mock.lastCall![1].headers['x-connection-encrypted']).toBe(
+        'encrypted(conn/inventory)'
+      )
     })
 
     it('should return types from fetchGet response', async () => {
@@ -124,7 +140,9 @@ describe('api/self-hosted/generate-types', () => {
 
       await generateTypescriptTypes({})
 
-      expect(mockFetchGet).toHaveBeenCalledWith(expect.any(String), { headers: undefined })
+      expect(mockFetchGet).toHaveBeenCalledWith(expect.any(String), {
+        headers: { 'x-connection-encrypted': 'encrypted(conn/postgres)' },
+      })
     })
   })
 })
